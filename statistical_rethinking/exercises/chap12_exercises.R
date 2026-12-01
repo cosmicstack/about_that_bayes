@@ -34,6 +34,7 @@ dat <- list(
   D = d$deaths,
   F = (d$femininity - min(d$femininity))/max(d$femininity),
   S = standardize(d$damage_norm),
+  S_log = standardize(log(d$damage_norm)),
   P = standardize(d$min_pressure)
 )
 
@@ -163,3 +164,41 @@ sim.m.12h3.3 <- sim(m.12h3.3, data = dat.m.12h3.3)
 dens(sim.m.12h3.3[, 2] - sim.m.12h3.3[, 1])
 
 # 12H4
+m12h4.1 <- ulam(
+  alist(
+    D ~ dgampois(lambda, phi),
+    log(lambda) <- a + bFP*F*P + bS*S,
+    a ~ dnorm(1, 0.5),
+    c(bS, bFP) ~ dnorm(0, 0.5),
+    phi ~ dexp(1)
+  ),
+  data = dat,
+  chains = 4,
+  cores = 4,
+  log_lik = T
+)
+trankplot(m12h4.1)
+precis(m12h4.1)
+
+
+m12h4.2 <- ulam(
+  alist(
+    D ~ dgampois(lambda, phi),
+    log(lambda) <- a + bFP*F*P + bS*S_log,
+    a ~ dnorm(1, 0.5),
+    c(bS, bFP) ~ dnorm(0, 0.5),
+    phi ~ dexp(1)
+  ),
+  data = dat,
+  chains = 4,
+  cores = 4,
+  log_lik = T
+)
+trankplot(m12h4.2)
+precis(m12h4.2)
+
+plot(coeftab(m12h4.1, m12h4.2))
+plot(compare(m12h4.1, m12h4.2, func = PSIS))
+compare(m12h4.1, m12h4.2, func = PSIS)
+
+# 12H5
