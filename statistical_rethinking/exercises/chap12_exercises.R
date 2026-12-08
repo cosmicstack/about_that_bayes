@@ -202,3 +202,28 @@ plot(compare(m12h4.1, m12h4.2, func = PSIS))
 compare(m12h4.1, m12h4.2, func = PSIS)
 
 # 12H5
+data("Trolley")
+d <- Trolley
+head(d)
+
+dat <- list(
+  R = d$response,
+  C = d$contact,
+  G = ifelse(d$male == 0, 2, 1)
+)
+
+m12h5 <- ulam(
+  alist(
+    R ~ dordlogit(phi, cutpoints),
+    phi <- bC[G]*C,
+    bC[G] ~ dnorm(0, 0.5),
+    cutpoints ~ dnorm(0, 1.5)
+  ),
+  data = dat,
+  chains = 4
+)
+precis(m12h5, depth = 2)
+post <- extract.samples(m12h5)
+contrast <- post$bC[,1] - post$bC[,2]
+dens(contrast)
+quantile(contrast, c(0.055, 0.945))
